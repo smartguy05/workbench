@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Workbench.App.Controls.CodeViewerControl">
+    <Grid ColumnDefinitions="Auto,*">
+        <!-- Line numbers gutter -->
+        <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}"
+                Padding="8,8,12,8" BorderThickness="0,0,1,0"
+                BorderBrush="{DynamicResource SplitterBrush}">
+            <SelectableTextBlock x:Name="LineNumbersBlock"
+                                 FontFamily="Cascadia Code,Consolas,Courier New,monospace"
+                                 FontSize="14"
+                                 Foreground="{DynamicResource ForegroundBrush}"
+                                 Opacity="0.5"
+                                 TextAlignment="Right" />
+        </Border>
+        <!-- Code content -->
+        <SelectableTextBlock Grid.Column="1" x:Name="CodeBlock"
+                             FontFamily="Cascadia Code,Consolas,Courier New,monospace"
+                             FontSize="14"
+                             Padding="12,8,8,8"
+                             TextWrapping="NoWrap" />
+    </Grid>
+</UserControl>

@@ -28,6 +28,14 @@
     <!-- Splitter -->
     <Color x:Key="SplitterColor">#3E3E3E</Color>
 
+    <!-- Syntax highlighting -->
+    <Color x:Key="SyntaxKeyword">#569CD6</Color>
+    <Color x:Key="SyntaxString">#CE9178</Color>
+    <Color x:Key="SyntaxComment">#6A9955</Color>
+    <Color x:Key="SyntaxNumber">#B5CEA8</Color>
+    <Color x:Key="SyntaxType">#4EC9B0</Color>
+    <Color x:Key="SyntaxMethod">#DCDCAA</Color>
+
     <!-- Brushes -->
     <SolidColorBrush x:Key="EditorBackgroundBrush" Color="{StaticResource EditorBackground}" />
     <SolidColorBrush x:Key="PanelBackgroundBrush" Color="{StaticResource PanelBackground}" />
@@ -38,5 +46,11 @@
     <SolidColorBrush x:Key="StatusBarBackgroundBrush" Color="{StaticResource StatusBarBackground}" />
     <SolidColorBrush x:Key="StatusBarForegroundBrush" Color="{StaticResource StatusBarForeground}" />
     <SolidColorBrush x:Key="SplitterBrush" Color="{StaticResource SplitterColor}" />
+    <SolidColorBrush x:Key="SyntaxKeywordBrush" Color="{StaticResource SyntaxKeyword}" />
+    <SolidColorBrush x:Key="SyntaxStringBrush" Color="{StaticResource SyntaxString}" />
+    <SolidColorBrush x:Key="SyntaxCommentBrush" Color="{StaticResource SyntaxComment}" />
+    <SolidColorBrush x:Key="SyntaxNumberBrush" Color="{StaticResource SyntaxNumber}" />
+    <SolidColorBrush x:Key="SyntaxTypeBrush" Color="{StaticResource SyntaxType}" />
+    <SolidColorBrush x:Key="SyntaxMethodBrush" Color="{StaticResource SyntaxMethod}" />
 
 </ResourceDictionary>

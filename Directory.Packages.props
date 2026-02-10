@@ -11,11 +11,16 @@
     <PackageVersion Include="Avalonia.Diagnostics" Version="11.2.3" />
     <!-- AvaloniaEdit -->
     <PackageVersion Include="Avalonia.AvaloniaEdit" Version="11.1.0" />
+    <PackageVersion Include="AvaloniaEdit.TextMate" Version="11.1.0" />
     <!-- TextMate -->
     <PackageVersion Include="TextMateSharp" Version="1.0.63" />
     <PackageVersion Include="TextMateSharp.Grammars" Version="1.0.63" />
     <!-- Git -->
     <PackageVersion Include="LibGit2Sharp" Version="0.31.0" />
+    <!-- Terminal PTY -->
+    <PackageVersion Include="PTY" Version="1.0.3" />
+    <!-- Markdown -->
+    <PackageVersion Include="Markdig" Version="0.37.0" />
     <!-- MVVM -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <!-- DI -->

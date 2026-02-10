@@ -13,6 +13,14 @@ public partial class EditorViewModel : ViewModelBase
     [ObservableProperty]
     private EditorTabViewModel? _activeTab;
 
+    partial void OnActiveTabChanged(EditorTabViewModel? oldValue, EditorTabViewModel? newValue)
+    {
+        if (oldValue != null)
+            oldValue.IsActive = false;
+        if (newValue != null)
+            newValue.IsActive = true;
+    }
+
     public ObservableCollection<EditorTabViewModel> Tabs { get; } = new();
 
     public event EventHandler<EditorTabViewModel>? TabActivated;
@@ -37,20 +45,31 @@ public partial class EditorViewModel : ViewModelBase
             return;
         }
 
-        var fileSize = await _fileSystemService.GetFileSizeAsync(filePath);
-        var content = await _fileSystemService.ReadFileAsync(filePath);
-        var tab = new EditorTabViewModel(filePath, content);
-
-        if (fileSize > LargeFileSizeThreshold)
+        try
         {
-            tab.IsLargeFile = true;
+            var fileSize = await _fileSystemService.GetFileSizeAsync(filePath);
+            var content = await _fileSystemService.ReadFileAsync(filePath);
+            var tab = new EditorTabViewModel(filePath, content);
+
+            if (fileSize > LargeFileSizeThreshold)
+            {
+                tab.IsLargeFile = true;
+            }
+
+            Tabs.Add(tab);
+            ActiveTab = tab;
+            TabActivated?.Invoke(this, tab);
+
+            await RunDiagnosticsAsync(tab);
         }
-
-        Tabs.Add(tab);
-        ActiveTab = tab;
-        TabActivated?.Invoke(this, tab);
-
-        await RunDiagnosticsAsync(tab);
+        catch (IOException)
+        {
+            // File is inaccessible (e.g., Windows reserved names like NUL, CON, PRN)
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Permission denied
+        }
     }
 
     [RelayCommand]

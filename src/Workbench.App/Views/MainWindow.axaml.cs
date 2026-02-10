@@ -7,12 +7,16 @@ using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Workbench.Core.Interfaces;
+using Workbench.Core.Models;
 using Workbench.ViewModels;
 
 namespace Workbench.App.Views;
 
 public partial class MainWindow : Window
 {
+    private IThemeService? _themeService;
+    private MenuItem? _themesMenu;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -23,6 +27,7 @@ public partial class MainWindow : Window
         var menuOpenFolder = this.FindControl<MenuItem>("MenuOpenFolder");
         var menuExit = this.FindControl<MenuItem>("MenuExit");
         var addProjectButton = this.FindControl<Button>("AddProjectButton");
+        _themesMenu = this.FindControl<MenuItem>("ThemesMenu");
 
         if (menuOpenFolder != null)
             menuOpenFolder.Click += async (_, _) => await OpenFolderAsync();
@@ -32,6 +37,59 @@ public partial class MainWindow : Window
             menuExit.Click += (_, _) => Close();
 
         KeyDown += OnKeyDown;
+
+        // Set up theme service and populate themes menu
+        _themeService = App.Services?.GetService<IThemeService>();
+        if (_themeService != null)
+        {
+            _themeService.ThemeChanged += OnThemeChanged;
+            PopulateThemesMenu();
+        }
+    }
+
+    private void PopulateThemesMenu()
+    {
+        if (_themesMenu == null || _themeService == null) return;
+
+        _themesMenu.ItemsSource = null;
+        var themes = _themeService.GetAvailableThemes();
+        var menuItems = themes.Select(theme =>
+        {
+            var item = new MenuItem
+            {
+                Header = theme.Name + (theme.IsBuiltIn ? "" : " *"),
+                Tag = theme.Name
+            };
+            item.Click += (_, _) => ApplyTheme(theme.Name);
+
+            // Mark current theme
+            if (_themeService.CurrentTheme.Name == theme.Name)
+            {
+                item.Icon = new TextBlock { Text = "\u2713" }; // Checkmark
+            }
+
+            return item;
+        }).ToList();
+
+        _themesMenu.ItemsSource = menuItems;
+    }
+
+    private void ApplyTheme(string themeName)
+    {
+        _themeService?.ApplyTheme(themeName);
+
+        // Save theme preference
+        var settingsService = App.Services?.GetService<ISettingsService>();
+        if (settingsService != null)
+        {
+            settingsService.CurrentSettings.Theme = themeName;
+            _ = settingsService.SaveAsync(settingsService.CurrentSettings);
+        }
+    }
+
+    private void OnThemeChanged(object? sender, ThemeDefinition theme)
+    {
+        PopulateThemesMenu(); // Refresh checkmarks
     }
 
     private async void OnKeyDown(object? sender, KeyEventArgs e)

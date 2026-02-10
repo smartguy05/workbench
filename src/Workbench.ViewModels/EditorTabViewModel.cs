@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Workbench.Core.Models;
+using System.Windows.Input;
 
 namespace Workbench.ViewModels;
 
@@ -26,6 +27,56 @@ public partial class EditorTabViewModel : ViewModelBase
     private string _detectedLanguage = "Plain Text";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCodeFile))]
+    private bool _isImage;
+
+    [ObservableProperty]
+    private int _imageStretchMode; // 0=Fit, 1=Actual, 2=Fill
+
+    [RelayCommand]
+    private void SetStretch(string mode)
+    {
+        if (int.TryParse(mode, out var modeInt))
+        {
+            ImageStretchMode = modeInt;
+        }
+    }
+
+    [ObservableProperty]
+    private bool _isActive;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCodeFile))]
+    private bool _isMarkdown;
+
+    /// <summary>
+    /// True when the file is a code file (not an image or markdown).
+    /// </summary>
+    public bool IsCodeFile => !IsImage && !IsMarkdown;
+
+    [ObservableProperty]
+    private int _markdownViewMode; // 0=Source, 1=Preview, 2=Split
+
+    [RelayCommand]
+    private void SetMarkdownViewMode(string mode)
+    {
+        if (int.TryParse(mode, out var modeInt))
+        {
+            MarkdownViewMode = modeInt;
+        }
+    }
+
+    private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".webp", ".svg"
+    };
+
+    private static readonly HashSet<string> MarkdownExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".md", ".markdown"
+    };
+
+    [ObservableProperty]
     private int _cursorLine = 1;
 
     [ObservableProperty]
@@ -47,7 +98,11 @@ public partial class EditorTabViewModel : ViewModelBase
         FileName = Path.GetFileName(filePath);
         Content = content;
         _savedContent = content;
-        DetectedLanguage = LanguageDetector.DetectLanguage(filePath);
+
+        var extension = Path.GetExtension(filePath);
+        IsImage = ImageExtensions.Contains(extension);
+        IsMarkdown = MarkdownExtensions.Contains(extension);
+        DetectedLanguage = IsImage ? "Image" : LanguageDetector.DetectLanguage(filePath);
     }
 
     public void UpdateContent(string newContent)

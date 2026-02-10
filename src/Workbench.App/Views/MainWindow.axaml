@@ -27,6 +27,8 @@
                 <MenuItem Header="_File Explorer" Command="{Binding ToggleFileExplorerCommand}" InputGesture="Ctrl+B" />
                 <MenuItem Header="_Terminal" Command="{Binding ToggleTerminalPanelCommand}" InputGesture="Ctrl+OemTilde" />
                 <MenuItem Header="_Source Control" Command="{Binding ToggleGitPanelCommand}" InputGesture="Ctrl+Shift+G" />
+                <Separator />
+                <MenuItem x:Name="ThemesMenu" Header="_Themes" />
             </MenuItem>
         </Menu>
 
@@ -64,45 +66,120 @@
 
         <!-- Main Content: 3-column layout -->
         <Grid ColumnDefinitions="260,Auto,*,Auto,300">
-            <!-- File Explorer (Left) -->
-            <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}"
-                    IsVisible="{Binding IsFileExplorerVisible}">
-                <views:FileExplorerView DataContext="{Binding ActiveProject.FileExplorer}" />
+            <!-- File Explorer (Left) - only show when a project is open AND toggle is on -->
+            <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}">
+                <Border.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="IsFileExplorerVisible" />
+                        <Binding Path="ActiveProject" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                    </MultiBinding>
+                </Border.IsVisible>
+                <ContentControl Content="{Binding ActiveProject}"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="vm:ProjectTabViewModel">
+                            <views:FileExplorerView DataContext="{Binding FileExplorer}" />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
             </Border>
 
             <!-- Left Splitter -->
             <GridSplitter Grid.Column="1" Width="3"
-                          Background="{DynamicResource SplitterBrush}"
-                          IsVisible="{Binding IsFileExplorerVisible}" />
+                          Background="{DynamicResource SplitterBrush}">
+                <GridSplitter.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="IsFileExplorerVisible" />
+                        <Binding Path="ActiveProject" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                    </MultiBinding>
+                </GridSplitter.IsVisible>
+            </GridSplitter>
 
             <!-- Center: Editor + Terminal -->
             <Grid Grid.Column="2" RowDefinitions="*,Auto,300">
                 <!-- Editor -->
                 <Border Grid.Row="0" Background="{DynamicResource EditorBackgroundBrush}">
-                    <views:EditorView DataContext="{Binding ActiveProject.Editor}" />
+                    <Panel>
+                        <!-- Welcome text when no project is open -->
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    IsVisible="{Binding !ActiveProject}">
+                            <TextBlock Text="Workbench" FontSize="24" FontWeight="Light"
+                                       Foreground="{DynamicResource ForegroundBrush}" Opacity="0.4"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="Open a folder to get started (Ctrl+O)"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource ForegroundBrush}" Opacity="0.3"
+                                       HorizontalAlignment="Center" Margin="0,8,0,0" />
+                        </StackPanel>
+                        <!-- Editor when project is open -->
+                        <ContentControl Content="{Binding ActiveProject}"
+                                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate x:DataType="vm:ProjectTabViewModel">
+                                    <views:EditorView DataContext="{Binding Editor}" />
+                                </DataTemplate>
+                            </ContentControl.ContentTemplate>
+                        </ContentControl>
+                    </Panel>
                 </Border>
 
                 <!-- Horizontal Splitter -->
                 <GridSplitter Grid.Row="1" Height="3"
-                              Background="{DynamicResource SplitterBrush}"
-                              IsVisible="{Binding IsTerminalPanelVisible}" />
+                              Background="{DynamicResource SplitterBrush}">
+                    <GridSplitter.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsTerminalPanelVisible" />
+                            <Binding Path="ActiveProject" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                        </MultiBinding>
+                    </GridSplitter.IsVisible>
+                </GridSplitter>
 
                 <!-- Terminal Panel -->
-                <Border Grid.Row="2" Background="{DynamicResource PanelBackgroundBrush}"
-                        IsVisible="{Binding IsTerminalPanelVisible}">
-                    <views:TerminalPanelView DataContext="{Binding ActiveProject.TerminalPanel}" />
+                <Border Grid.Row="2" Background="{DynamicResource PanelBackgroundBrush}">
+                    <Border.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsTerminalPanelVisible" />
+                            <Binding Path="ActiveProject" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                        </MultiBinding>
+                    </Border.IsVisible>
+                    <ContentControl Content="{Binding ActiveProject}"
+                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <ContentControl.ContentTemplate>
+                            <DataTemplate x:DataType="vm:ProjectTabViewModel">
+                                <views:TerminalPanelView DataContext="{Binding TerminalPanel}" />
+                            </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
                 </Border>
             </Grid>
 
             <!-- Right Splitter -->
             <GridSplitter Grid.Column="3" Width="3"
-                          Background="{DynamicResource SplitterBrush}"
-                          IsVisible="{Binding IsGitPanelVisible}" />
+                          Background="{DynamicResource SplitterBrush}">
+                <GridSplitter.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="IsGitPanelVisible" />
+                        <Binding Path="ActiveProject" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                    </MultiBinding>
+                </GridSplitter.IsVisible>
+            </GridSplitter>
 
             <!-- Git Panel (Right) -->
-            <Border Grid.Column="4" Background="{DynamicResource PanelBackgroundBrush}"
-                    IsVisible="{Binding IsGitPanelVisible}">
-                <views:GitPanelView DataContext="{Binding ActiveProject.GitPanel}" />
+            <Border Grid.Column="4" Background="{DynamicResource PanelBackgroundBrush}">
+                <Border.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="IsGitPanelVisible" />
+                        <Binding Path="ActiveProject" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                    </MultiBinding>
+                </Border.IsVisible>
+                <ContentControl Content="{Binding ActiveProject}"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="vm:ProjectTabViewModel">
+                            <views:GitPanelView DataContext="{Binding GitPanel}" />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
             </Border>
         </Grid>
     </DockPanel>

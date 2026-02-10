@@ -192,4 +192,49 @@ public class EditorViewModelTests
         Assert.Empty(_vm.ActiveTab!.Diagnostics);
         Assert.False(_vm.ActiveTab.HasDiagnostics);
     }
+
+    // --- IsActive tab tests ---
+
+    [Fact]
+    public async Task OpenFileAsync_SetsNewTabAsActive()
+    {
+        _fs.ReadFileAsync("/path/file.cs").Returns("content");
+
+        await _vm.OpenFileAsync("/path/file.cs");
+
+        Assert.True(_vm.ActiveTab!.IsActive);
+    }
+
+    [Fact]
+    public async Task OpenFileAsync_DeactivatesPreviousTab()
+    {
+        _fs.ReadFileAsync("/path/a.cs").Returns("a");
+        _fs.ReadFileAsync("/path/b.cs").Returns("b");
+
+        await _vm.OpenFileAsync("/path/a.cs");
+        var tabA = _vm.ActiveTab!;
+        Assert.True(tabA.IsActive);
+
+        await _vm.OpenFileAsync("/path/b.cs");
+
+        Assert.False(tabA.IsActive);
+        Assert.True(_vm.ActiveTab!.IsActive);
+    }
+
+    [Fact]
+    public async Task SetActiveTab_UpdatesIsActiveOnTabs()
+    {
+        _fs.ReadFileAsync("/path/a.cs").Returns("a");
+        _fs.ReadFileAsync("/path/b.cs").Returns("b");
+
+        await _vm.OpenFileAsync("/path/a.cs");
+        await _vm.OpenFileAsync("/path/b.cs");
+        var tabA = _vm.Tabs[0];
+        var tabB = _vm.Tabs[1];
+
+        _vm.ActiveTab = tabA;
+
+        Assert.True(tabA.IsActive);
+        Assert.False(tabB.IsActive);
+    }
 }

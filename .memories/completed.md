@@ -155,3 +155,72 @@
 - [x] 1x1 resize guard: RecalculateSize skips when TerminalHost bounds < 2 cells in either dimension
 - [x] OnBufferChanged trimming: Fixed row position tracking (lineStart variable instead of row * Cols)
 - [x] 5 new tests (DeferStart, StartIfPending variants). Build: 0 warnings, 0 errors. Total: 309 tests (22 Core + 98 Services + 189 ViewModels).
+
+## Terminal Process Exit Fix + Auto-tab + Shell Preference
+- [x] Auto-create initial terminal tab: ProjectTabViewModel.ctor calls TerminalPanel.CreateTab() after wiring factory
+- [x] ConPTY child process exit fix: WinExe apps have no console; ConPTY on Win11 requires parent to have one
+- [x] Added AllocConsole() + ShowWindow(SW_HIDE) in EnsureConsoleExists() — called before CreatePseudoConsole
+- [x] Kept pipe handles alive (_inputReadSide, _outputWriteSide) — ConPTY may not duplicate on all Windows versions
+- [x] Kept native process handle alive (_nativeProcessHandle) — prevents child exit on some Windows builds
+- [x] Removed diagnostic file logging from TerminalView.axaml.cs and WindowsTerminalService.cs
+- [x] 1 new test (auto-create terminal tab). Build: 0 warnings, 0 errors. Total: 310 tests (22 Core + 98 Services + 190 ViewModels).
+
+## Null Binding Errors Fix (ActiveTab + ActiveProject)
+- [x] EditorView.axaml: Wrapped diagnostics panel in ContentControl with DataTemplate
+- [x] EditorView.axaml: Wrapped file content TextBlock in ContentControl with DataTemplate
+- [x] TerminalPanelView.axaml: Wrapped TerminalSplitView in ContentControl with DataTemplate
+- [x] MainWindow.axaml: Wrapped FileExplorerView, EditorView, TerminalPanelView, GitPanelView in ContentControl with DataTemplate (for ActiveProject null case)
+- [x] MainWindow.axaml: Added MultiBinding with BoolConverters.And to hide panels when no project is open (clean welcome screen)
+- [x] Key insight: FallbackValue doesn't prevent binding errors when intermediate path segment is null; ContentControl+DataTemplate is the proper pattern
+- [x] Build: 0 warnings, 0 errors. All 310 tests pass.
+
+## Terminal Integration Rewrite - PTY NuGet Package
+- [x] Added PTY NuGet package (v1.0.3) - cross-platform wrapper around ConPTY/forkpty based on Microsoft's vs-pty.net
+- [x] Created PtyTerminalService implementing ITerminalService using clean IPtyConnection API
+- [x] Service handles: spawn process, read output stream, write input, resize, kill, process exit events
+- [x] Replaced TerminalServiceFactory with direct PtyTerminalService registration in DI
+- [x] Removed CR send workaround that was causing double prompt
+- [x] Much simpler than our manual ConPTY implementation - library handles all platform complexity
+- [x] Build: 0 warnings, 0 errors. All 310 tests pass.
+
+## UI Polish
+- [x] Close button "×" centering: Added VerticalContentAlignment/HorizontalContentAlignment="Center", increased FontSize to 12
+- [x] Middle-click to close editor tabs: Added PointerPressed handler with Tunnel routing to detect middle button
+- [x] Image preview in editor: Added IsImage property to EditorTabViewModel, shows Image control for .png/.jpg/.gif/.bmp/.ico/.webp/.svg
+- [x] Terminal colors: Rewrote RenderBuffer() to use TextBlock.Inlines with colored Run elements (RGB from TerminalCell)
+- [x] Build: 0 warnings, 0 errors. All 310 tests pass.
+
+## Editor Enhancements
+- [x] Active tab highlighting: IsActive property on EditorTabViewModel, EditorViewModel syncs IsActive on ActiveTab change via OnActiveTabChanged partial
+- [x] Tab styling: Uses Tag binding with Style selector in EditorView.axaml — active tab gets EditorBackgroundBrush, inactive gets PanelBackgroundBrush
+- [x] Tab click to activate: PointerPressed handler in code-behind sets ActiveTab when left-clicked
+- [x] Markdown preview: IsMarkdown property (detects .md/.markdown), MarkdownViewMode (0=Source, 1=Preview, 2=Split)
+- [x] MarkdownViewer control: Custom Avalonia control using Markdig library to render markdown as formatted text
+- [x] Markdown toolbar: View mode buttons (Source/Preview/Split) that toggle between raw text and rendered view
+- [x] Split mode: Side-by-side source and preview with GridSplitter
+- [x] Markdig rendering: Headings, paragraphs, code blocks, quotes, lists, horizontal rules, inline formatting (bold/italic/code/links)
+- [x] 10 new tests (IsActive, IsMarkdown, MarkdownViewMode). Build: 0 warnings, 0 errors. Total: 320 tests (22 Core + 98 Services + 200 ViewModels).
+
+## Color Theming System
+- [x] ThemeDefinition model: All color properties for a theme (editor, panel, accent, status bar, git, Claude, splitter)
+- [x] IThemeService interface: GetAvailableThemes(), GetTheme(), ApplyTheme(), SaveCustomThemeAsync(), DeleteCustomThemeAsync(), ThemeChanged event
+- [x] ThemeService implementation: 10 built-in themes (Dark, Light, Monokai, Dracula, Nord, Solarized Dark/Light, GitHub Dark, One Dark, High Contrast)
+- [x] Custom theme support: Save/load JSON files from %APPDATA%/Workbench/themes/ or ~/.config/workbench/themes/
+- [x] ThemeResourceGenerator: Converts ThemeDefinition to Avalonia ResourceDictionary at runtime
+- [x] Dynamic theme switching: App.axaml.cs subscribes to ThemeChanged, swaps MergedDictionaries on theme change
+- [x] Theme persistence: Selected theme saved to settings.json, loaded on startup
+- [x] Theme picker UI: View > Themes submenu with all available themes, checkmark on current theme
+- [x] EditorViewModel error handling: IOException/UnauthorizedAccessException caught when opening inaccessible files (e.g., Windows reserved names)
+- [x] Welcome text fix: Changed `{Binding !ActiveTab}` to `{Binding ActiveTab, Converter={x:Static ObjectConverters.IsNull}}` for reliable null check
+- [x] 18 new tests (3 ThemeDefinition + 15 ThemeService). Build: 0 warnings, 0 errors. Total: 338 tests (25 Core + 113 Services + 200 ViewModels).
+
+## Syntax Highlighting
+- [x] SyntaxHighlightingEditor control: Wraps AvaloniaEdit TextEditor with TextMate grammar support
+- [x] Added AvaloniaEdit.TextMate package for TextMate integration
+- [x] Automatic language detection by file extension (C#, JS, Python, Rust, Go, JSON, XML, HTML, CSS, etc.)
+- [x] Special file name handling (Dockerfile, Makefile, .gitignore, .editorconfig)
+- [x] Theme integration: Editor theme updates automatically when app theme changes
+- [x] Theme mapping: Dark→DarkPlus, Light→LightPlus, Monokai→Monokai, Solarized→SolarizedDark/Light, HighContrast→HighContrastDark
+- [x] Line numbers enabled, read-only mode, proper font and scrollbars
+- [x] Memory-safe: Unsubscribes from theme service on detach from visual tree
+- [x] Display fix: Set Document.Text in OnAttachedToVisualTree to ensure content renders (property changes before attachment don't display)

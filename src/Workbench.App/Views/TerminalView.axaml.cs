@@ -99,30 +99,68 @@ public partial class TerminalView : UserControl
     {
         if (_buffer == null) return;
 
-        var sb = new StringBuilder();
-        for (int row = 0; row < _buffer.Rows; row++)
+        Dispatcher.UIThread.Post(() =>
         {
-            int lineStart = sb.Length;
-            for (int col = 0; col < _buffer.Cols; col++)
+            TerminalOutput.Inlines?.Clear();
+
+            for (int row = 0; row < _buffer.Rows; row++)
             {
-                sb.Append(_buffer.GetCell(row, col).Character);
+                // Find the last non-space character in this row
+                int lastNonSpace = -1;
+                for (int col = _buffer.Cols - 1; col >= 0; col--)
+                {
+                    if (_buffer.GetCell(row, col).Character != ' ')
+                    {
+                        lastNonSpace = col;
+                        break;
+                    }
+                }
+
+                // Process characters with color runs
+                int col2 = 0;
+                while (col2 <= lastNonSpace)
+                {
+                    var startCell = _buffer.GetCell(row, col2);
+                    var sb = new StringBuilder();
+                    sb.Append(startCell.Character);
+
+                    // Collect consecutive characters with same color
+                    int col3 = col2 + 1;
+                    while (col3 <= lastNonSpace)
+                    {
+                        var cell = _buffer.GetCell(row, col3);
+                        if (cell.ForegroundR == startCell.ForegroundR &&
+                            cell.ForegroundG == startCell.ForegroundG &&
+                            cell.ForegroundB == startCell.ForegroundB &&
+                            cell.Bold == startCell.Bold)
+                        {
+                            sb.Append(cell.Character);
+                            col3++;
+                        }
+                        else
+                        {
+                            break;
+                        }
+                    }
+
+                    // Create colored run
+                    var run = new Avalonia.Controls.Documents.Run(sb.ToString());
+                    var color = Color.FromRgb(startCell.ForegroundR, startCell.ForegroundG, startCell.ForegroundB);
+                    run.Foreground = new SolidColorBrush(color);
+                    if (startCell.Bold)
+                        run.FontWeight = Avalonia.Media.FontWeight.Bold;
+
+                    TerminalOutput.Inlines?.Add(run);
+                    col2 = col3;
+                }
+
+                // Add newline between rows (except last)
+                if (row < _buffer.Rows - 1)
+                {
+                    TerminalOutput.Inlines?.Add(new Avalonia.Controls.Documents.LineBreak());
+                }
             }
-
-            // Trim trailing spaces per line for cleaner display
-            int end = sb.Length - 1;
-            while (end >= lineStart && sb[end] == ' ')
-                end--;
-
-            sb.Length = end + 1;
-
-            if (row < _buffer.Rows - 1)
-                sb.AppendLine();
-        }
-
-        var text = sb.ToString();
-        var trimmed = text.Trim();
-        Log($"RenderBuffer: buf {_buffer.Rows}x{_buffer.Cols}, cursor ({_buffer.CursorRow},{_buffer.CursorCol}), text length={text.Length}, trimmed length={trimmed.Length}, first 200 chars=[{trimmed[..Math.Min(trimmed.Length, 200)]}]");
-        Dispatcher.UIThread.Post(() => TerminalOutput.Text = text);
+        });
     }
 
     private void OnOutputReceived(object? sender, byte[] data)
@@ -402,28 +440,12 @@ public partial class TerminalView : UserControl
 
             var started = _viewModel.StartIfPending(newRows, newCols);
             Log($"RecalculateSize: StartIfPending({newRows},{newCols}) = {started}");
-            if (started)
-            {
-                Task.Delay(200).ContinueWith(_ =>
-                {
-                    Log("RecalculateSize: Sending CR after 200ms delay");
-                    _viewModel.WriteInput([(byte)'\r']);
-                });
-            }
         }
         else
         {
             Log($"RecalculateSize: small bounds, using defaults");
             var started = _viewModel.StartIfPending();
             Log($"RecalculateSize: StartIfPending(defaults) = {started}");
-            if (started)
-            {
-                Task.Delay(200).ContinueWith(_ =>
-                {
-                    Log("RecalculateSize: Sending CR after 200ms delay (default path)");
-                    _viewModel.WriteInput([(byte)'\r']);
-                });
-            }
         }
     }
 }

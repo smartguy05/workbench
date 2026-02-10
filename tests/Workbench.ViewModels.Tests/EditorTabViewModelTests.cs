@@ -161,4 +161,94 @@ public class EditorTabViewModelTests
         Assert.Equal(0, tab.DiagnosticCount);
         Assert.False(tab.HasDiagnostics);
     }
+
+    // --- IsActive tests ---
+
+    [Fact]
+    public void IsActive_DefaultsFalse()
+    {
+        var tab = new EditorTabViewModel("/path/file.cs", "content");
+
+        Assert.False(tab.IsActive);
+    }
+
+    [Fact]
+    public void IsActive_CanBeSet()
+    {
+        var tab = new EditorTabViewModel("/path/file.cs", "content");
+
+        tab.IsActive = true;
+
+        Assert.True(tab.IsActive);
+    }
+
+    // --- Markdown tests ---
+
+    [Fact]
+    public void IsMarkdown_TrueForMdFiles()
+    {
+        var tab = new EditorTabViewModel("/path/readme.md", "# Hello");
+
+        Assert.True(tab.IsMarkdown);
+    }
+
+    [Fact]
+    public void IsMarkdown_TrueForMarkdownFiles()
+    {
+        var tab = new EditorTabViewModel("/path/readme.markdown", "# Hello");
+
+        Assert.True(tab.IsMarkdown);
+    }
+
+    [Fact]
+    public void IsMarkdown_FalseForOtherFiles()
+    {
+        var tab = new EditorTabViewModel("/path/file.cs", "content");
+
+        Assert.False(tab.IsMarkdown);
+    }
+
+    [Fact]
+    public void MarkdownViewMode_DefaultsToSource()
+    {
+        var tab = new EditorTabViewModel("/path/readme.md", "# Hello");
+
+        Assert.Equal(0, tab.MarkdownViewMode); // 0 = Source
+    }
+
+    [Fact]
+    public void SetMarkdownViewMode_ChangesMode()
+    {
+        var tab = new EditorTabViewModel("/path/readme.md", "# Hello");
+
+        tab.SetMarkdownViewModeCommand.Execute("1"); // Preview
+
+        Assert.Equal(1, tab.MarkdownViewMode);
+    }
+
+    // --- IsCodeFile tests ---
+
+    [Fact]
+    public void IsCodeFile_TrueForCodeFiles()
+    {
+        var tab = new EditorTabViewModel("/path/file.cs", "content");
+
+        Assert.True(tab.IsCodeFile);
+    }
+
+    [Fact]
+    public void IsCodeFile_FalseForImages()
+    {
+        var tab = new EditorTabViewModel("/path/image.png", "");
+
+        Assert.False(tab.IsCodeFile);
+    }
+
+    [Fact]
+    public void IsCodeFile_FalseForMarkdown()
+    {
+        var tab = new EditorTabViewModel("/path/readme.md", "# Hello");
+
+        Assert.False(tab.IsCodeFile);
+    }
 }

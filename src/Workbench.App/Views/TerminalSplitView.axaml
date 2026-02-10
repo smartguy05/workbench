@@ -6,8 +6,9 @@
              x:DataType="vm:TerminalSplitViewModel">
     <Panel>
         <!-- Leaf: single terminal -->
-        <views:TerminalView DataContext="{Binding Session}"
-                            IsVisible="{Binding IsLeaf}" />
+        <Border IsVisible="{Binding IsLeaf}">
+            <views:TerminalView DataContext="{Binding Session}" />
+        </Border>
 
         <!-- Branch: split with two children (built dynamically in code-behind) -->
         <Grid x:Name="SplitGrid" IsVisible="{Binding !IsLeaf}" />

@@ -18,9 +18,10 @@ public static class ServiceConfiguration
         services.AddSingleton<IGitService, GitService>();
         services.AddSingleton<ISearchService, SearchService>();
         services.AddSingleton<IShellDetector, ShellDetector>();
+        services.AddSingleton<IThemeService, ThemeService>();
 
-        // Factory registrations (transient - each terminal gets its own)
-        services.AddTransient<ITerminalService>(_ => TerminalServiceFactory.Create());
+        // Terminal service (transient - each terminal gets its own instance)
+        services.AddTransient<ITerminalService, PtyTerminalService>();
         services.AddTransient<IClaudeCodeDetector, ClaudeCodeDetector>();
         services.AddTransient<IFileWatcherService, FileWatcherService>();
 
