@@ -224,3 +224,20 @@
 - [x] Line numbers enabled, read-only mode, proper font and scrollbars
 - [x] Memory-safe: Unsubscribes from theme service on detach from visual tree
 - [x] Display fix: Set Document.Text in OnAttachedToVisualTree to ensure content renders (property changes before attachment don't display)
+- [x] CodeViewerControl: Custom syntax highlighter with line numbers and multi-language support
+- [x] Language-specific tokenizers: C#, JavaScript/TypeScript, Python, JSON, XML/AXAML, CSS, SQL, Shell, Go, Rust, Java, C++
+- [x] Generic type argument detection: Types inside `<...>` highlighted differently from method calls
+- [x] Method vs type differentiation: Methods (followed by `(` or `<`) get distinct color from types
+- [x] Theme-aware syntax colors: SyntaxKeyword, SyntaxString, SyntaxComment, SyntaxNumber, SyntaxType, SyntaxMethod brushes
+- [x] Editor tab tooltip: Shows full file path on hover
+
+## Comprehensive Documentation
+- [x] Created docs/ directory structure: architecture/, features/, development/, roadmap/
+- [x] Architecture docs: overview.md, core-models.md, services.md, viewmodels.md, terminal.md, app-layer.md
+- [x] Feature docs: editor.md, file-explorer.md, terminal.md, search.md, git-integration.md, theming.md
+- [x] Development docs: getting-started.md, testing.md, patterns.md, gotchas.md
+- [x] Roadmap docs: future-work.md with placeholder for remaining tasks
+- [x] docs/README.md: Main documentation index with quick links
+- [x] Updated CLAUDE.md: Added documentation section with structure, rules, and key links
+- [x] All documentation files under 500 lines with cross-references between related topics
+- [x] Build: 0 warnings, 0 errors. Total: 341 tests (25 Core + 113 Services + 203 ViewModels)

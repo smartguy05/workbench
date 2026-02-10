@@ -102,3 +102,53 @@ Workbench.App           → Avalonia UI views, DI setup, themes, assets
 - Linux terminal uses forkpty via P/Invoke
 - Shell detection: `COMSPEC` on Windows (fallback: cmd.exe), `SHELL` on Linux (fallback: /bin/bash)
 - Platform-specific PTY code is isolated in `Workbench.Terminal/Interop/`
+
+## Documentation
+
+Comprehensive documentation is in the `docs/` directory. **Always keep documentation updated when making code changes.**
+
+### Documentation Structure
+
+```
+docs/
+├── README.md                    # Documentation index
+├── prd.md                       # Product requirements
+├── architecture/                # Technical architecture
+│   ├── overview.md              # High-level architecture
+│   ├── core-models.md           # Models, interfaces, enums
+│   ├── services.md              # Service implementations
+│   ├── viewmodels.md            # MVVM layer
+│   ├── terminal.md              # PTY integration
+│   └── app-layer.md             # UI, themes, DI
+├── features/                    # Feature guides
+│   ├── editor.md                # Syntax highlighting, tabs
+│   ├── file-explorer.md         # Tree view, filtering
+│   ├── terminal.md              # PTY, splits, Claude detection
+│   ├── search.md                # Full-text search
+│   ├── git-integration.md       # Status, diffs, staging
+│   └── theming.md               # Built-in and custom themes
+├── development/                 # Developer guides
+│   ├── getting-started.md       # Setup, build, run
+│   ├── testing.md               # TDD practices
+│   ├── patterns.md              # Design patterns
+│   └── gotchas.md               # Common issues
+└── roadmap/
+    └── future-work.md           # Remaining and planned work
+```
+
+### Documentation Rules
+
+1. **Keep files under 500 lines** - Split large documents into multiple files
+2. **Add cross-references** - Link to related documentation
+3. **Update with code changes** - Documentation must stay in sync with code
+4. **Use tables and code examples** - Make content scannable and practical
+
+### Key Documentation Links
+
+| Topic | Document |
+|-------|----------|
+| Architecture | `docs/architecture/overview.md` |
+| Common Gotchas | `docs/development/gotchas.md` |
+| Testing | `docs/development/testing.md` |
+| Design Patterns | `docs/development/patterns.md` |
+| Future Work | `docs/roadmap/future-work.md`

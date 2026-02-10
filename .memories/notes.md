@@ -63,3 +63,4 @@
 - **Markdig type ambiguity**: `Inline` exists in both `Avalonia.Controls.Documents` and `Markdig.Syntax.Inlines`. Use fully qualified `Markdig.Syntax.Inlines.Inline` in method parameters.
 - **Binding negation `!` unreliable for null checks**: `IsVisible="{Binding !ActiveTab}"` doesn't work reliably with nullable reference types. Use `IsVisible="{Binding ActiveTab, Converter={x:Static ObjectConverters.IsNull}}"` instead.
 - **AvaloniaEdit text not showing**: Must set `_editor.Document.Text` in `OnAttachedToVisualTree` as well as `OnPropertyChanged`. Property changes before visual attachment don't render — the document needs to be updated after the control is fully attached.
+- **Documentation maintenance**: All docs in `docs/` directory must be kept under 500 lines. Split large files and add cross-references. Update docs when code changes.
