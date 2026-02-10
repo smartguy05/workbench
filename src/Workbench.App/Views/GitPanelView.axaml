@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Workbench.ViewModels"
+             x:Class="Workbench.App.Views.GitPanelView"
+             x:DataType="vm:GitPanelViewModel">
+    <DockPanel>
+        <!-- Header -->
+        <DockPanel DockPanel.Dock="Top" Margin="8,6">
+            <Button DockPanel.Dock="Right" Content="&#x21bb;" Command="{Binding RefreshCommand}"
+                    Width="24" Height="24" Padding="0"
+                    Foreground="{DynamicResource ForegroundBrush}"
+                    ToolTip.Tip="Refresh" />
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="SOURCE CONTROL" FontSize="11" FontWeight="Bold"
+                           Foreground="{DynamicResource ForegroundBrush}" Opacity="0.7" />
+                <TextBlock Text="{Binding BranchName, StringFormat=' ({0})'}"
+                           FontSize="11"
+                           Foreground="{DynamicResource ForegroundBrush}" Opacity="0.7" />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer>
+            <StackPanel IsVisible="{Binding IsGitRepository}">
+                <!-- Staged Changes -->
+                <TextBlock Text="STAGED CHANGES" FontSize="10" FontWeight="Bold"
+                           Foreground="{DynamicResource ForegroundBrush}"
+                           Margin="8,8,8,4" Opacity="0.6"
+                           IsVisible="{Binding StagedChanges.Count}" />
+                <ItemsControl ItemsSource="{Binding StagedChanges}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GitFileStatusViewModel">
+                            <Border Padding="8,2" Background="Transparent">
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <TextBlock Grid.Column="0" Text="{Binding RelativePath}"
+                                               Foreground="{DynamicResource ForegroundBrush}"
+                                               FontSize="12" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                    <Button Grid.Column="1"
+                                            Content="&#x2212;"
+                                            Command="{Binding $parent[ItemsControl].((vm:GitPanelViewModel)DataContext).UnstageFileCommand}"
+                                            CommandParameter="{Binding}"
+                                            Width="20" Height="20" Padding="0"
+                                            FontSize="12"
+                                            Foreground="{DynamicResource ForegroundBrush}"
+                                            Background="Transparent"
+                                            ToolTip.Tip="Unstage"
+                                            Margin="4,0,0,0" />
+                                    <TextBlock Grid.Column="2" Text="{Binding StatusLabel}"
+                                               Foreground="#4EC94E"
+                                               FontSize="12" FontWeight="Bold"
+                                               Margin="4,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Unstaged Changes -->
+                <TextBlock Text="CHANGES" FontSize="10" FontWeight="Bold"
+                           Foreground="{DynamicResource ForegroundBrush}"
+                           Margin="8,8,8,4" Opacity="0.6"
+                           IsVisible="{Binding UnstagedChanges.Count}" />
+                <ItemsControl ItemsSource="{Binding UnstagedChanges}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GitFileStatusViewModel">
+                            <Border Padding="8,2" Background="Transparent">
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                                    <TextBlock Grid.Column="0" Text="{Binding RelativePath}"
+                                               Foreground="{DynamicResource ForegroundBrush}"
+                                               FontSize="12" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                    <Button Grid.Column="1"
+                                            Content="&#x2718;"
+                                            Command="{Binding $parent[ItemsControl].((vm:GitPanelViewModel)DataContext).DiscardChangesCommand}"
+                                            CommandParameter="{Binding}"
+                                            Width="20" Height="20" Padding="0"
+                                            FontSize="10"
+                                            Foreground="{DynamicResource ForegroundBrush}"
+                                            Background="Transparent"
+                                            ToolTip.Tip="Discard Changes"
+                                            Margin="4,0,0,0" />
+                                    <Button Grid.Column="2"
+                                            Content="&#x2b;"
+                                            Command="{Binding $parent[ItemsControl].((vm:GitPanelViewModel)DataContext).StageFileCommand}"
+                                            CommandParameter="{Binding}"
+                                            Width="20" Height="20" Padding="0"
+                                            FontSize="12"
+                                            Foreground="{DynamicResource ForegroundBrush}"
+                                            Background="Transparent"
+                                            ToolTip.Tip="Stage"
+                                            Margin="4,0,0,0" />
+                                    <TextBlock Grid.Column="3" Text="{Binding StatusLabel}"
+                                               Foreground="#CCA700"
+                                               FontSize="12" FontWeight="Bold"
+                                               Margin="4,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Workbench.ViewModels"
+             x:Class="Workbench.App.Views.StatusBarView"
+             x:DataType="vm:StatusBarViewModel">
+    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding CursorLine, StringFormat='Ln {0}'}"
+                   Foreground="{DynamicResource StatusBarForegroundBrush}"
+                   Margin="8,0" VerticalAlignment="Center" FontSize="12" />
+        <TextBlock Grid.Column="1" Text="{Binding CursorColumn, StringFormat='Col {0}'}"
+                   Foreground="{DynamicResource StatusBarForegroundBrush}"
+                   Margin="8,0" VerticalAlignment="Center" FontSize="12" />
+        <TextBlock Grid.Column="2" Text="{Binding Encoding}"
+                   Foreground="{DynamicResource StatusBarForegroundBrush}"
+                   Margin="8,0" VerticalAlignment="Center" FontSize="12" />
+        <TextBlock Grid.Column="3" Text="{Binding LineEnding}"
+                   Foreground="{DynamicResource StatusBarForegroundBrush}"
+                   Margin="8,0" VerticalAlignment="Center" FontSize="12" />
+        <TextBlock Grid.Column="4" Text="{Binding Language}"
+                   Foreground="{DynamicResource StatusBarForegroundBrush}"
+                   Margin="8,0" VerticalAlignment="Center" FontSize="12" />
+        <TextBlock Grid.Column="6" Text="{Binding BranchName}"
+                   Foreground="{DynamicResource StatusBarForegroundBrush}"
+                   Margin="8,0" VerticalAlignment="Center" FontSize="12" />
+        <StackPanel Grid.Column="7" Orientation="Horizontal" Margin="8,0" VerticalAlignment="Center"
+                    ToolTip.Tip="Errors and Warnings">
+            <TextBlock Text="{Binding ErrorCount, StringFormat='{}{0} Errors'}"
+                       Foreground="{DynamicResource StatusBarForegroundBrush}" FontSize="12" Margin="0,0,8,0" />
+            <TextBlock Text="{Binding WarningCount, StringFormat='{}{0} Warnings'}"
+                       Foreground="{DynamicResource StatusBarForegroundBrush}" FontSize="12" />
+        </StackPanel>
+    </Grid>
+</UserControl>

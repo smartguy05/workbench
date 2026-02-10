@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Workbench.ViewModels"
+             x:Class="Workbench.App.Views.FileExplorerView"
+             x:DataType="vm:FileExplorerViewModel">
+    <DockPanel>
+        <!-- Header row with title and hidden files toggle -->
+        <DockPanel DockPanel.Dock="Top" Margin="8,6">
+            <TextBlock Text="EXPLORER" FontSize="11" FontWeight="Bold"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       VerticalAlignment="Center" Opacity="0.7" />
+            <ToggleButton DockPanel.Dock="Right" HorizontalAlignment="Right"
+                          IsChecked="{Binding ShowHiddenFiles}"
+                          Command="{Binding ToggleShowHiddenFilesCommand}"
+                          ToolTip.Tip="Toggle hidden files"
+                          FontSize="11" Padding="4,2"
+                          Background="Transparent"
+                          Foreground="{DynamicResource ForegroundBrush}">
+                <TextBlock Text=".*" FontSize="11" />
+            </ToggleButton>
+        </DockPanel>
+
+        <!-- Filter/search text box -->
+        <TextBox DockPanel.Dock="Top" Text="{Binding FilterText, Mode=TwoWay}"
+                 Watermark="Filter files..."
+                 FontSize="12" Margin="8,0,8,4"
+                 Background="{DynamicResource BackgroundBrush}"
+                 Foreground="{DynamicResource ForegroundBrush}" />
+
+        <!-- File tree -->
+        <TreeView x:Name="FileTree" ItemsSource="{Binding FilteredRootNodes}" Background="Transparent">
+            <TreeView.Styles>
+                <Style Selector="TreeViewItem">
+                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                </Style>
+            </TreeView.Styles>
+            <TreeView.ItemTemplate>
+                <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:FileNodeViewModel">
+                    <DockPanel>
+                        <TextBlock Text="{Binding Name}" Foreground="{DynamicResource ForegroundBrush}"
+                                   FontSize="13" Margin="2" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding GitStatusIndicator}"
+                                   FontSize="11" Margin="4,2,2,2" Opacity="0.85"
+                                   VerticalAlignment="Center"
+                                   IsVisible="{Binding GitStatusIndicator, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   Foreground="{DynamicResource AccentBrush}" />
+                    </DockPanel>
+                </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+    </DockPanel>
+</UserControl>

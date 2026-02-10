@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Editor and main background -->
+    <Color x:Key="EditorBackground">#FFFFFF</Color>
+    <Color x:Key="PanelBackground">#F3F3F3</Color>
+    <Color x:Key="TabBarBackground">#DDDDDD</Color>
+    <Color x:Key="Foreground">#1E1E1E</Color>
+    <Color x:Key="AccentColor">#007ACC</Color>
+    <Color x:Key="SelectionColor">#ADD6FF</Color>
+    <Color x:Key="TerminalBackground">#FFFFFF</Color>
+
+    <!-- Status bar -->
+    <Color x:Key="StatusBarBackground">#007ACC</Color>
+    <Color x:Key="StatusBarForeground">#FFFFFF</Color>
+
+    <!-- Git colors -->
+    <Color x:Key="DiffAddedBackground">#E6FFE6</Color>
+    <Color x:Key="DiffDeletedBackground">#FFE6E6</Color>
+    <Color x:Key="DiffAddedForeground">#22863A</Color>
+    <Color x:Key="DiffDeletedForeground">#CB2431</Color>
+
+    <!-- Claude Code border colors -->
+    <Color x:Key="ClaudeActiveColor">#007ACC</Color>
+    <Color x:Key="ClaudeWaitingColor">#CCA700</Color>
+    <Color x:Key="ClaudeInactiveColor">Transparent</Color>
+
+    <!-- Splitter -->
+    <Color x:Key="SplitterColor">#CCCCCC</Color>
+
+    <!-- Brushes -->
+    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="{StaticResource EditorBackground}" />
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="{StaticResource PanelBackground}" />
+    <SolidColorBrush x:Key="TabBarBackgroundBrush" Color="{StaticResource TabBarBackground}" />
+    <SolidColorBrush x:Key="ForegroundBrush" Color="{StaticResource Foreground}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="{StaticResource SelectionColor}" />
+    <SolidColorBrush x:Key="StatusBarBackgroundBrush" Color="{StaticResource StatusBarBackground}" />
+    <SolidColorBrush x:Key="StatusBarForegroundBrush" Color="{StaticResource StatusBarForeground}" />
+    <SolidColorBrush x:Key="SplitterBrush" Color="{StaticResource SplitterColor}" />
+
+</ResourceDictionary>

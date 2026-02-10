@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Workbench.ViewModels"
+             xmlns:views="using:Workbench.App.Views"
+             x:Class="Workbench.App.Views.TerminalPanelView"
+             x:DataType="vm:TerminalPanelViewModel">
+    <DockPanel>
+        <!-- Toolbar -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource TabBarBackgroundBrush}" Height="30">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="4,0">
+                    <Button Content="+" Command="{Binding CreateTabCommand}"
+                            Width="24" Height="24" Padding="0"
+                            Foreground="{DynamicResource ForegroundBrush}"
+                            ToolTip.Tip="New Terminal" />
+                </StackPanel>
+                <TextBlock Text="TERMINAL" FontSize="11" FontWeight="Bold"
+                           Foreground="{DynamicResource ForegroundBrush}" Opacity="0.7"
+                           VerticalAlignment="Center" Margin="8,0,8,0" />
+                <ItemsControl ItemsSource="{Binding Tabs}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TerminalTabViewModel" x:CompileBindings="False">
+                            <Border Padding="8,4" Margin="1,2"
+                                    Background="{DynamicResource PanelBackgroundBrush}"
+                                    CornerRadius="2,2,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Title}"
+                                               Foreground="{DynamicResource ForegroundBrush}" FontSize="12" />
+                                    <Button Content="&#xd7;"
+                                            Command="{Binding $parent[ItemsControl].DataContext.CloseTabCommand}"
+                                            CommandParameter="{Binding}"
+                                            Width="16" Height="16" Padding="0" Margin="4,0,0,0"
+                                            FontSize="10"
+                                            Foreground="{DynamicResource ForegroundBrush}"
+                                            Background="Transparent"
+                                            ToolTip.Tip="Close Terminal" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+
+        <!-- Active Terminal Tab Content -->
+        <views:TerminalSplitView DataContext="{Binding ActiveTab.RootSplit}" />
+    </DockPanel>
+</UserControl>

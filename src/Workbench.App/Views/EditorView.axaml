@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Workbench.ViewModels"
+             xmlns:models="using:Workbench.Core.Models"
+             x:Class="Workbench.App.Views.EditorView"
+             x:DataType="vm:EditorViewModel">
+    <DockPanel>
+        <!-- Editor Tabs -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource TabBarBackgroundBrush}" Height="30">
+            <ItemsControl ItemsSource="{Binding Tabs}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EditorTabViewModel" x:CompileBindings="False">
+                        <Border Padding="8,4" Margin="1,2"
+                                Background="{DynamicResource PanelBackgroundBrush}"
+                                CornerRadius="2,2,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding FileName}"
+                                           Foreground="{DynamicResource ForegroundBrush}" FontSize="12" />
+                                <TextBlock Text=" *" IsVisible="{Binding IsDirty}"
+                                           Foreground="{DynamicResource ForegroundBrush}" FontSize="12" />
+                                <Button Content="&#xd7;"
+                                        Command="{Binding $parent[ItemsControl].DataContext.CloseTabCommand}"
+                                        CommandParameter="{Binding}"
+                                        Width="16" Height="16" Padding="0" Margin="4,0,0,0"
+                                        FontSize="10"
+                                        Foreground="{DynamicResource ForegroundBrush}"
+                                        Background="Transparent"
+                                        ToolTip.Tip="Close" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- Diagnostics Panel -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBackgroundBrush}"
+                IsVisible="{Binding ActiveTab.HasDiagnostics}" MaxHeight="150">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="8,4"
+                        Background="{DynamicResource TabBarBackgroundBrush}">
+                    <TextBlock Text="PROBLEMS" FontSize="11" FontWeight="Bold"
+                               Foreground="{DynamicResource ForegroundBrush}" Opacity="0.7" />
+                </Border>
+                <ItemsControl ItemsSource="{Binding ActiveTab.Diagnostics}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:DiagnosticEntry">
+                            <Border Padding="8,2" BorderThickness="0,0,0,1"
+                                    BorderBrush="{DynamicResource SplitterBrush}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Severity}"
+                                               Width="60" FontSize="11"
+                                               Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Line, StringFormat='Ln {0}'}"
+                                               Width="50" FontSize="11"
+                                               Foreground="{DynamicResource ForegroundBrush}" Opacity="0.6" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Source}"
+                                               FontSize="11" Margin="8,0,0,0"
+                                               Foreground="{DynamicResource ForegroundBrush}" Opacity="0.5" />
+                                    <TextBlock Text="{Binding Message}" FontSize="11"
+                                               Foreground="{DynamicResource ForegroundBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+
+        <!-- Editor Content -->
+        <Border Background="{DynamicResource EditorBackgroundBrush}">
+            <Panel>
+                <!-- Welcome text when no file is open -->
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                            IsVisible="{Binding !ActiveTab}">
+                    <TextBlock Text="Workbench" FontSize="24" FontWeight="Light"
+                               Foreground="{DynamicResource ForegroundBrush}" Opacity="0.4"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Open a file from the Explorer to get started"
+                               FontSize="13"
+                               Foreground="{DynamicResource ForegroundBrush}" Opacity="0.3"
+                               HorizontalAlignment="Center" Margin="0,8,0,0" />
+                    <TextBlock Text="Ctrl+O  Open Folder    Ctrl+B  Toggle Explorer"
+                               FontSize="11"
+                               Foreground="{DynamicResource ForegroundBrush}" Opacity="0.2"
+                               HorizontalAlignment="Center" Margin="0,16,0,0"
+                               FontFamily="Cascadia Code,Consolas,Courier New,monospace" />
+                </StackPanel>
+                <!-- File content when a tab is active -->
+                <TextBlock Text="{Binding ActiveTab.Content}"
+                           Foreground="{DynamicResource ForegroundBrush}"
+                           FontFamily="Cascadia Code,Consolas,Courier New,monospace"
+                           FontSize="14" Margin="8"
+                           IsVisible="{Binding ActiveTab, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Panel>
+        </Border>
+    </DockPanel>
+</UserControl>

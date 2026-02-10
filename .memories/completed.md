@@ -1,0 +1,157 @@
+# Completed Tasks
+
+## Phase 1: Solution Scaffolding
+- [x] .gitignore, Directory.Build.props, Directory.Packages.props
+- [x] All 8 .csproj files (5 src + 3 test)
+- [x] Minimal Avalonia app (Program.cs, App.axaml, MainWindow.axaml)
+- [x] Workbench.sln, build with 0 warnings
+
+## Phase 2: Core Models and Interfaces
+- [x] All models, enums, interfaces, events
+- [x] 20 tests passing
+
+## Phases 3-6: Service Implementations
+- [x] SettingsService, PlatformHelper, FileSystemService, FileWatcherService
+- [x] GlobMatcher, SearchService, GitService
+- [x] 50 service tests passing
+
+## Phases 7-8: ViewModels (Shell, Explorer, Editor)
+- [x] MainWindowViewModel, ProjectTabViewModel, StatusBarViewModel
+- [x] FileExplorerViewModel, EditorViewModel, EditorTabViewModel
+- [x] LanguageDetector (50+ languages)
+
+## Phases 9-11: Terminal, Search, Git ViewModels
+- [x] ConPTY/forkpty P/Invoke, ShellDetector, TerminalServiceFactory
+- [x] WindowsTerminalService, LinuxTerminalService, ClaudeCodeDetector
+- [x] TerminalSessionVM, TerminalSplitVM, TerminalTabVM, TerminalPanelVM
+- [x] SearchPanelVM, GitPanelVM, DiffViewModel, DiffHunkViewModel
+- [x] 105 ViewModel tests passing (175 total)
+
+## Phase 12: Avalonia Views, DI, Dark Theme (P0 MVP)
+- [x] ServiceConfiguration.cs (DI registration)
+- [x] DarkTheme.axaml (colors + brushes)
+- [x] MainWindow, StatusBarView, FileExplorerView, EditorView
+- [x] TerminalPanelView, TerminalSplitView, TerminalView
+- [x] SearchPanelView, GitPanelView, DiffView
+- [x] VtParser + TerminalBuffer (terminal rendering internals)
+- [x] MainWindow wired to all real views
+- [x] Build: 0 warnings, 0 errors. All 175 tests pass.
+
+## Phase 13a: Session Restore & Window State Persistence
+- [x] RestoreSession() in MainWindowViewModel - reopens saved projects, sets active tab, restores panel visibility
+- [x] SaveSessionAsync() in MainWindowViewModel - saves open project paths, active index, panel visibility
+- [x] MainWindow.axaml.cs wired to restore window position/size on Opened, save on Closing
+- [x] Skips invalid/deleted project paths on restore (DirectoryExists check)
+- [x] 7 new tests (4 restore + 3 save), all passing. Total: 221 tests, 0 warnings, 0 errors.
+
+## Phase 13g: UX - Keyboard Shortcuts and Light Theme
+- [x] Keyboard shortcuts: Ctrl+B (file explorer), Ctrl+OemTilde (terminal), Ctrl+Shift+G (git panel)
+- [x] KeyBindings added to MainWindow.axaml
+- [x] Tests for Toggle*Command.CanExecute and Execute added (3 new tests)
+- [x] LightTheme.axaml created with all brush/color entries matching DarkTheme structure
+- [x] Build: 0 warnings, 0 errors. All 221 tests pass.
+
+## Phase 13c: Diagnostics Providers and Aggregator
+- [x] JsonDiagnosticsProvider (System.Text.Json parsing, line/column extraction)
+- [x] XmlDiagnosticsProvider (XDocument parsing, .xml/.axaml/.xaml/.csproj/.props/.targets/.config)
+- [x] TodoDiagnosticsProvider (TODO->Hint, FIXME/HACK->Warning, case-insensitive, all files)
+- [x] DiagnosticsAggregator (filters providers by CanHandle, collects all results)
+- [x] DI registration in ServiceConfiguration.cs (3 transient providers, 1 singleton aggregator)
+- [x] 22 new tests (6 JSON + 8 XML + 9 TODO + 4 Aggregator), 77 total services tests pass
+
+## Phase 13f: Git Auto-refresh & Stage/Unstage/Discard
+- [x] GitPanelViewModel subscribes to IFileWatcherService.FileChanged for auto-refresh
+- [x] StageFileCommand, UnstageFileCommand, DiscardChangesCommand (RelayCommand<GitFileStatusViewModel>)
+- [x] Each command calls corresponding IGitService method then Refresh()
+- [x] GitPanelView.axaml updated with +/- and X buttons for stage/unstage/discard per file
+- [x] ProjectTabViewModel passes IFileWatcherService to GitPanelViewModel
+- [x] 9 new tests (3 auto-refresh + 6 stage/unstage/discard). Build: 0 warnings, 0 errors.
+
+## Phase 13e: Search Enhancements
+- [x] Verified IsRegex, IsCaseSensitive, FileGlob toggles fully wired (view bindings -> VM -> SearchService)
+- [x] Added 3 new tests: ExecuteSearch_WithRegex, ExecuteSearch_WithCaseSensitive, ExecuteSearch_WithFileGlob
+- [x] Added Enter key binding on search TextBox to trigger ExecuteSearchCommand
+
+## Phase 13h: Performance Optimizations
+- [x] 1MB large file detection: Added GetFileSizeAsync to IFileSystemService, IsLargeFile property on EditorTabViewModel, EditorViewModel checks file size before opening and sets flag
+- [x] Terminal buffer batching: BufferChanged now batched via Timer (16ms/60fps) using dirty flag instead of firing per ProcessEvent
+- [x] Deferred startup verified: GitService (and all singletons) are lazy by MS DI default, constructors are lightweight
+- [x] 5 new tests (3 search + 2 editor large file). Build: 0 warnings, 0 errors. All 244 tests pass.
+
+## Phase 13b: File Explorer Enhancements
+- [x] Filter/search in file explorer: FilterText property, FilteredRootNodes collection, recursive child matching (parent dirs shown if child matches)
+- [x] Show hidden files toggle: ShowHiddenFiles property, ToggleShowHiddenFilesCommand, passes null patterns when showing hidden
+- [x] Git status indicators on file nodes: GitStatusIndicator [ObservableProperty] on FileNodeViewModel (M/A/D/U/R/C), RefreshGitStatus method on FileExplorerViewModel
+- [x] FileExplorerView.axaml updated: filter TextBox with watermark, hidden files toggle button (".*"), git status indicator TextBlock with AccentBrush
+- [x] TreeView now binds to FilteredRootNodes instead of RootNodes
+- [x] ProjectTabViewModel wires git status refresh on project open
+- [x] 10 new tests (3 filter + 2 hidden toggle + 5 git status). Build: 0 warnings, 0 errors. Total: 244 tests.
+
+## Phase 13d: Terminal Enhancements
+- [x] Tab title updates from OSC: Added SetTitle(string) method to TerminalSessionViewModel; VtParser SetTitle events wired in TerminalView code-behind
+- [x] TerminalTabViewModel now subscribes to session PropertyChanged and syncs Title when session title changes
+- [x] Claude active/idle/waiting refinement: Verified 3-state detection (Active=blue #007ACC, Waiting=amber #CCA700, Inactive=transparent) works correctly in both dark and light themes
+- [x] Terminal copy support: Selection tracking via mouse drag (OnPointerPressed/Moved/Released), Ctrl+C with selection copies to clipboard, Ctrl+V pastes from clipboard
+- [x] Selection converts pixel coords to cell coords using font metrics, multi-line selection supported with trailing space trim
+- [x] 6 new tests (3 SetTitle on TerminalSessionVM + 3 TerminalTabVM title sync). Build: 0 warnings, 0 errors. Total: 244 tests.
+
+## Security Hardening & Test Coverage (Post-Review)
+- [x] SearchService: Added 2s regex timeout (RegexTimeout) to prevent ReDoS catastrophic backtracking + RegexMatchTimeoutException handling
+- [x] VtParser: Added 4096 char MaxOscStringLength limit on OSC strings to prevent unbounded memory growth
+- [x] Terminal paste: Bracketed paste mode (\x1b[200~ ... \x1b[201~) prevents pastejacking/control sequence injection
+- [x] Shell validation: AllowedShellNames whitelist in both WindowsTerminalService and LinuxTerminalService; validates executable name and path existence
+- [x] ClaudeCodeDetector.IsChildOf: Replaced always-true stub with actual process tree walking (Linux: /proc/{pid}/stat, Windows: fallback to simple check)
+- [x] InternalsVisibleTo added to Workbench.Services.csproj for testing internal methods
+- [x] 7 new ClaudeCodeDetector tests (initial status, stop monitoring, dispose, IsChildOf with same/nonexistent PIDs)
+- [x] 6 new ProjectTabViewModel tests (constructor, child VMs, search root path, directory tree loading, git panel init)
+- [x] 7 new DiffViewModel + DiffHunkViewModel tests (file path, content, hunks, lines, empty cases)
+- [x] 4 new FileSystemService edge case tests (write nested dirs, delete nonexistent, rename nonexistent, GetFileSizeAsync)
+- [x] 3 new SearchService security tests (malicious regex/ReDoS, large file skip, binary file skip)
+- [x] Build: 0 warnings, 0 errors. Total: 272 tests (20 Core + 92 Services + 160 ViewModels).
+
+## Live Debounced Search
+- [x] SearchPanelViewModel debounce timer: Query changes trigger search after 300ms debounce (configurable via internal constructor)
+- [x] Rapid query changes coalesce into single search (timer reset on each change)
+- [x] Empty/whitespace query does not trigger debounced search
+- [x] IsRegex, IsCaseSensitive, FileGlob changes re-trigger search when query is non-empty
+- [x] IDisposable implementation cleans up debounce timer and CTS
+- [x] InternalsVisibleTo added to Workbench.ViewModels.csproj for test access to internal constructor
+- [x] 8 new tests. Build: 0 warnings, 0 errors. Total: 280 tests (20 Core + 92 Services + 168 ViewModels).
+
+## Menu Bar + Open Folder Dialog + Editor Diagnostics + Lazy Tree Loading
+- [x] Menu bar (File > Open Folder..., File > Exit) added to MainWindow.axaml
+- [x] Ctrl+O keyboard shortcut wired via KeyDown handler in code-behind
+- [x] "+" button now opens folder dialog instead of passing empty string
+- [x] StorageProvider.OpenFolderPickerAsync wired in MainWindow.axaml.cs
+- [x] Guard clause: OpenProject() returns early on null/empty/whitespace paths
+- [x] Editor diagnostics wired: IDiagnosticsAggregator injected into EditorViewModel, runs on file open/reload
+- [x] EditorTabViewModel: Diagnostics collection, DiagnosticCount, HasDiagnostics, UpdateDiagnostics()
+- [x] IDiagnosticsAggregator threaded through ProjectTabViewModel and MainWindowViewModel constructors
+- [x] Diagnostics panel in EditorView.axaml (severity, line, message, source; visible when HasDiagnostics)
+- [x] Lazy tree loading: GetDirectoryChildren on IFileSystemService returns shallow children with HasChildren
+- [x] FileNodeViewModel: FromShallowModel(), LoadingPlaceholder sentinel, ExpandRequested event
+- [x] FileExplorerViewModel: RefreshTree() uses GetDirectoryChildren, LoadChildren() on expand, SubscribeNodeExpansion()
+- [x] TreeView IsExpanded two-way binding in FileExplorerView.axaml
+- [x] 21 new tests. Build: 0 warnings, 0 errors. Total: 301 tests (22 Core + 98 Services + 181 ViewModels).
+
+## Bug Fixes: Terminal, File Click, Project Tabs
+- [x] Terminal wiring: Added Func<TerminalSessionViewModel> factory to ProjectTabViewModel, wires CreateSessionRequested event
+- [x] Terminal factory: MainWindowViewModel creates sessions with IShellDetector + Func<ITerminalService> + Func<IClaudeCodeDetector>
+- [x] Factory delegates registered in DI (ServiceConfiguration.cs)
+- [x] File click: Added DoubleTapped handler on TreeView in FileExplorerView.axaml.cs to invoke SelectFileCommand
+- [x] Project tab switching: Added SwitchProjectCommand on MainWindowViewModel, wired via $parent[ItemsControl] binding
+- [x] UI: Added View menu (File Explorer, Terminal, Source Control), welcome screen in editor, tooltips
+- [x] 3 new tests (SwitchProject, terminal factory wiring). Build: 0 warnings, 0 errors. Total: 304 tests (22 Core + 98 Services + 184 ViewModels).
+
+## Bug Fixes: Terminal Output Rendering
+- [x] Compiled binding crash in DataTemplate: Added x:CompileBindings="False", removed vm:MainWindowViewModel type cast
+- [x] ConPTY process attachment: Rewrote WindowsTerminalService to use CreateProcessW with STARTUPINFOEX + PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE
+- [x] Pipe write fix: Changed to persistent FileStream _inputStream (was creating/disposing per write)
+- [x] Project tab labels: Changed Path.GetFileName → DirectoryInfo.Name for trailing-separator safety
+- [x] Terminal input: Hidden TextBox input sink with tunnel event routing for keyboard capture
+- [x] Close buttons: Added × buttons to editor and terminal tab DataTemplates
+- [x] Terminal output rendering: Added TextBlock + OnBufferChanged to convert buffer cells to display text
+- [x] Output timing race: DeferStart/StartIfPending pattern — terminal starts only after view subscribes to OutputReceived
+- [x] 1x1 resize guard: RecalculateSize skips when TerminalHost bounds < 2 cells in either dimension
+- [x] OnBufferChanged trimming: Fixed row position tracking (lineStart variable instead of row * Cols)
+- [x] 5 new tests (DeferStart, StartIfPending variants). Build: 0 warnings, 0 errors. Total: 309 tests (22 Core + 98 Services + 189 ViewModels).

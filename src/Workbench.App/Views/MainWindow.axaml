@@ -1,0 +1,109 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Workbench.ViewModels"
+        xmlns:views="using:Workbench.App.Views"
+        x:Class="Workbench.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Workbench"
+        Width="1280" Height="800"
+        MinWidth="800" MinHeight="600"
+        Background="{DynamicResource EditorBackgroundBrush}">
+
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleFileExplorerCommand}" />
+        <KeyBinding Gesture="Ctrl+OemTilde" Command="{Binding ToggleTerminalPanelCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+G" Command="{Binding ToggleGitPanelCommand}" />
+    </Window.KeyBindings>
+
+    <DockPanel>
+        <!-- Menu Bar -->
+        <Menu DockPanel.Dock="Top" Background="{DynamicResource TabBarBackgroundBrush}">
+            <MenuItem Header="_File">
+                <MenuItem x:Name="MenuOpenFolder" Header="_Open Folder..." InputGesture="Ctrl+O" />
+                <Separator />
+                <MenuItem x:Name="MenuExit" Header="E_xit" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_File Explorer" Command="{Binding ToggleFileExplorerCommand}" InputGesture="Ctrl+B" />
+                <MenuItem Header="_Terminal" Command="{Binding ToggleTerminalPanelCommand}" InputGesture="Ctrl+OemTilde" />
+                <MenuItem Header="_Source Control" Command="{Binding ToggleGitPanelCommand}" InputGesture="Ctrl+Shift+G" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource StatusBarBackgroundBrush}" Height="25">
+            <views:StatusBarView DataContext="{Binding StatusBar}" />
+        </Border>
+
+        <!-- Project Tabs -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource TabBarBackgroundBrush}" Height="35">
+            <DockPanel>
+                <Button x:Name="AddProjectButton" DockPanel.Dock="Right" Content="+"
+                        Width="30" Height="30" Margin="2"
+                        Foreground="{DynamicResource ForegroundBrush}"
+                        ToolTip.Tip="Open Folder (Ctrl+O)" />
+                <ItemsControl ItemsSource="{Binding Projects}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProjectTabViewModel" x:CompileBindings="False">
+                            <Button Content="{Binding ProjectInfo.Name}"
+                                    Command="{Binding $parent[ItemsControl].DataContext.SwitchProjectCommand}"
+                                    CommandParameter="{Binding}"
+                                    Margin="1" Padding="8,4"
+                                    Foreground="{DynamicResource ForegroundBrush}"
+                                    Background="{DynamicResource TabBarBackgroundBrush}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Content: 3-column layout -->
+        <Grid ColumnDefinitions="260,Auto,*,Auto,300">
+            <!-- File Explorer (Left) -->
+            <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}"
+                    IsVisible="{Binding IsFileExplorerVisible}">
+                <views:FileExplorerView DataContext="{Binding ActiveProject.FileExplorer}" />
+            </Border>
+
+            <!-- Left Splitter -->
+            <GridSplitter Grid.Column="1" Width="3"
+                          Background="{DynamicResource SplitterBrush}"
+                          IsVisible="{Binding IsFileExplorerVisible}" />
+
+            <!-- Center: Editor + Terminal -->
+            <Grid Grid.Column="2" RowDefinitions="*,Auto,300">
+                <!-- Editor -->
+                <Border Grid.Row="0" Background="{DynamicResource EditorBackgroundBrush}">
+                    <views:EditorView DataContext="{Binding ActiveProject.Editor}" />
+                </Border>
+
+                <!-- Horizontal Splitter -->
+                <GridSplitter Grid.Row="1" Height="3"
+                              Background="{DynamicResource SplitterBrush}"
+                              IsVisible="{Binding IsTerminalPanelVisible}" />
+
+                <!-- Terminal Panel -->
+                <Border Grid.Row="2" Background="{DynamicResource PanelBackgroundBrush}"
+                        IsVisible="{Binding IsTerminalPanelVisible}">
+                    <views:TerminalPanelView DataContext="{Binding ActiveProject.TerminalPanel}" />
+                </Border>
+            </Grid>
+
+            <!-- Right Splitter -->
+            <GridSplitter Grid.Column="3" Width="3"
+                          Background="{DynamicResource SplitterBrush}"
+                          IsVisible="{Binding IsGitPanelVisible}" />
+
+            <!-- Git Panel (Right) -->
+            <Border Grid.Column="4" Background="{DynamicResource PanelBackgroundBrush}"
+                    IsVisible="{Binding IsGitPanelVisible}">
+                <views:GitPanelView DataContext="{Binding ActiveProject.GitPanel}" />
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

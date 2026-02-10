@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Workbench.ViewModels"
+             x:Class="Workbench.App.Views.TerminalView"
+             x:DataType="vm:TerminalSessionViewModel">
+    <Border BorderThickness="2" CornerRadius="2"
+            x:Name="ClaudeBorder"
+            BorderBrush="{DynamicResource ClaudeInactiveColor}">
+        <Grid x:Name="TerminalHost" Background="{DynamicResource EditorBackgroundBrush}">
+            <!-- Terminal text output -->
+            <TextBlock x:Name="TerminalOutput"
+                       FontFamily="Cascadia Code,Consolas,Courier New,monospace"
+                       FontSize="14" Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="4" IsHitTestVisible="False"
+                       TextWrapping="NoWrap" />
+            <!-- Invisible TextBox overlay captures all keyboard input -->
+            <TextBox x:Name="InputCapture"
+                     Background="Transparent" Foreground="Transparent"
+                     CaretBrush="Transparent" BorderThickness="0"
+                     SelectionBrush="Transparent"
+                     Focusable="True" AcceptsReturn="False"
+                     Watermark="" FontSize="1" Opacity="0" />
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Workbench.ViewModels"
+             xmlns:models="using:Workbench.Core.Models"
+             x:Class="Workbench.App.Views.DiffView"
+             x:DataType="vm:DiffViewModel">
+    <DockPanel>
+        <!-- File path header -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource TabBarBackgroundBrush}"
+                Padding="8,4">
+            <TextBlock Text="{Binding FilePath}"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       FontSize="12" FontWeight="SemiBold" />
+        </Border>
+
+        <!-- Diff Content -->
+        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Hunks}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DiffHunkViewModel">
+                        <StackPanel>
+                            <!-- Hunk header -->
+                            <TextBlock Text="{Binding Header}"
+                                       Foreground="#569CD6"
+                                       FontFamily="Cascadia Code,Consolas,Courier New,monospace"
+                                       FontSize="13" Margin="8,4" />
+                            <!-- Lines -->
+                            <ItemsControl ItemsSource="{Binding Lines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:DiffLine">
+                                        <Border x:Name="LineBorder" Padding="0,1">
+                                            <Grid ColumnDefinitions="50,50,*">
+                                                <!-- Old line number -->
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding OldLineNumber}"
+                                                           Foreground="{DynamicResource ForegroundBrush}"
+                                                           Opacity="0.4"
+                                                           FontFamily="Cascadia Code,Consolas,Courier New,monospace"
+                                                           FontSize="12" HorizontalAlignment="Right"
+                                                           Margin="0,0,8,0" />
+                                                <!-- New line number -->
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding NewLineNumber}"
+                                                           Foreground="{DynamicResource ForegroundBrush}"
+                                                           Opacity="0.4"
+                                                           FontFamily="Cascadia Code,Consolas,Courier New,monospace"
+                                                           FontSize="12" HorizontalAlignment="Right"
+                                                           Margin="0,0,8,0" />
+                                                <!-- Content -->
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding Content}"
+                                                           Foreground="{DynamicResource ForegroundBrush}"
+                                                           FontFamily="Cascadia Code,Consolas,Courier New,monospace"
+                                                           FontSize="13" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>
